@@ -231,7 +231,16 @@ class EVSESensor(CoordinatorEntity, SensorEntity):
         try:
             if self._key in ["curMeas1", "curMeas2", "curMeas3"]:
                 return round(float(value), 2)
-            if self._key in ["sessionEnergy", "totalEnergy"]:
+            if self._key == "totalEnergy":
+                total = float(value)
+                # The charger reports 0 for its lifetime counter for a few
+                # seconds after it comes back online. Home Assistant would
+                # take that as a meter reset and add the whole lifetime total
+                # to the energy statistics again, so report it as unknown.
+                if total <= 0:
+                    return None
+                return round(total, 3)
+            if self._key == "sessionEnergy":
                 return round(float(value), 3)
             if self._key == "sessionTime":
                 # Device reports elapsed charging time in seconds.
