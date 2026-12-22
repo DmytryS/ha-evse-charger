@@ -108,6 +108,26 @@
       },
       "evse_charger_ground_status": {
         "name": "Ground Status"
+      },
+      "evse_charger_fault": {
+        "name": "Fault",
+        "state": {
+          "no_error": "No error",
+          "protective_earth_fault": "Protective earth fault",
+          "leakage_high": "Leakage high",
+          "relay_fault": "Relay fault",
+          "leakage_low": "Leakage low",
+          "box_overheat": "Box overheat",
+          "plug_overheat": "Plug overheat",
+          "pilot_fault": "Pilot fault",
+          "undervoltage": "Undervoltage",
+          "diode_fault": "Diode fault",
+          "overcurrent": "Overcurrent",
+          "interface_timeout": "Interface timeout",
+          "application_error": "Application error",
+          "gfci_test_fail": "GFCI test fail",
+          "overvoltage": "Overvoltage"
+        }
       }
     },
     "number": {

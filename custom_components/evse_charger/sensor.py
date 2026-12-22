@@ -19,6 +19,9 @@ from .const import (
     CONF_DEVICE_NAME,
     CONF_DEVICE_TYPE,
     DOMAIN,
+    ERROR_MAP,
+    ERROR_STATE,
+    NO_ERROR,
     STATUS_MAP,
 )
 from .coordinator import EVSECoordinator
@@ -185,6 +188,7 @@ async def async_setup_entry(
         ]
 
     entities.append(EVSEGroundStatus(coordinator, entry))
+    entities.append(EVSEFaultSensor(coordinator, entry))
     async_add_entities(entities)
 
 
@@ -321,6 +325,61 @@ class EVSEGroundStatus(CoordinatorEntity, SensorEntity):
             if self.native_value == "✅"
             else "mdi:close-circle-outline"
         )
+
+    def _handle_coordinator_update(self) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def device_info(self) -> dict[str, Any]:
+        """Return device info."""
+        return {
+            "identifiers": {(DOMAIN, self.config_entry.entry_id)},
+            "name": self.config_entry.data.get(CONF_DEVICE_NAME, "Eveus Pro"),
+            "manufacturer": "Energy Star",
+            "model": "EVSE",
+            "sw_version": self.coordinator.data.get("fwVersion"),
+        }
+
+
+class EVSEFaultSensor(CoordinatorEntity, SensorEntity):
+    """Why the charger is in the error state, from /main "subState"."""
+
+    def __init__(
+        self,
+        coordinator: EVSECoordinator,
+        config_entry: ConfigEntry,
+    ) -> None:
+        """Initialize."""
+        super().__init__(coordinator)
+        self.coordinator = coordinator
+        self.config_entry = config_entry
+        self._attr_translation_key = "evse_charger_fault"
+        self._attr_icon = "mdi:alert-circle-outline"
+
+        self._attr_has_entity_name = True
+        self._attr_suggested_object_id = (
+            f"{self.coordinator.device_name_slug}_{self._attr_translation_key}"
+        )
+        self._attr_unique_id = f"fault_{config_entry.entry_id}"
+
+    @property
+    def available(self) -> bool:
+        """Return true if the sensor is available."""
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the fault, or no_error when the charger is not in error."""
+        state = self.coordinator.data.get("state")
+        if state is None:
+            return None
+        if state != ERROR_STATE:
+            # Outside the error state subState is a limit code, not a fault.
+            return NO_ERROR
+        sub_state = self.coordinator.data.get("subState")
+        if sub_state is None:
+            return None
+        return ERROR_MAP.get(sub_state, f"error_{sub_state}")
 
     def _handle_coordinator_update(self) -> None:
         self.async_write_ha_state()

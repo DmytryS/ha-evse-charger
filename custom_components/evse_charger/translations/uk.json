@@ -108,6 +108,26 @@
       },
       "evse_charger_ground_status": {
         "name": "Заземлення"
+      },
+      "evse_charger_fault": {
+        "name": "Несправність",
+        "state": {
+          "no_error": "Немає помилки",
+          "protective_earth_fault": "Помилка заземлення",
+          "leakage_high": "Виток струму H",
+          "relay_fault": "Помилка реле",
+          "leakage_low": "Виток струму L",
+          "box_overheat": "Перегрів боксу",
+          "plug_overheat": "Перегрів вилки",
+          "pilot_fault": "Помилка пілоту",
+          "undervoltage": "Низька напруга",
+          "diode_fault": "Помилка діода",
+          "overcurrent": "Перевищення струму",
+          "interface_timeout": "Тайм-аут інтерфейсу",
+          "application_error": "Збій програми",
+          "gfci_test_fail": "Збій тесту GFCI",
+          "overvoltage": "Висока напруга"
+        }
       }
     },
     "number": {
