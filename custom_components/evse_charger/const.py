@@ -31,6 +31,29 @@ STATUS_MAP: Final = {
     # 22: "undervoltage",
 }
 
+# Fault reported in /main "subState" while "state" is 7 (error), per the
+# charger's own web UI (evseErrorCode_e in js/script.js). In every other
+# state "subState" is a limit code instead (limited by user, schedule, ...).
+ERROR_STATE: Final = 7
+NO_ERROR: Final = "no_error"
+ERROR_MAP: Final = {
+    0: NO_ERROR,
+    1: "protective_earth_fault",
+    2: "leakage_high",
+    3: "relay_fault",
+    4: "leakage_low",
+    5: "box_overheat",
+    6: "plug_overheat",
+    7: "pilot_fault",
+    8: "undervoltage",
+    9: "diode_fault",
+    10: "overcurrent",
+    11: "interface_timeout",
+    12: "application_error",
+    13: "gfci_test_fail",
+    14: "overvoltage",
+}
+
 # Configuration option
 CONF_HOST: Final = "host"
 CONF_DEVICE_NAME: Final = "device_name"
